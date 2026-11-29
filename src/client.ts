@@ -5,7 +5,7 @@ import { errorCodeSchema } from "./contracts/index.js";
  * The API a published install talks to by default.
  *
  * Production, not localhost. This package is installed by *customers*, who are
- * not running the API — a localhost default meant `npx @siftbeam/mcp`
+ * not running the API — a localhost default meant `npx @siftbeam.dev/mcp`
  * failed to connect for every one of them until they discovered and set an
  * environment variable they had no reason to know about. Local development sets
  * `SIFTBEAM_API_URL` explicitly, which is the correct direction for the

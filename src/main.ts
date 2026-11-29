@@ -18,7 +18,7 @@ import { start } from "./server.js";
  *
  * ## `--help` and `--version`
  *
- * Without these, `npx @siftbeam/mcp --help` waits forever, because the
+ * Without these, `npx @siftbeam.dev/mcp --help` waits forever, because the
  * arguments are ignored and the server simply starts. Someone checking whether
  * the install worked would conclude it is broken. Both exit immediately.
  */
@@ -47,7 +47,7 @@ Claude Desktop (claude_desktop_config.json):
     "mcpServers": {
       "siftbeam": {
         "command": "npx",
-        "args": ["-y", "@siftbeam/mcp"],
+        "args": ["-y", "@siftbeam.dev/mcp"],
         "env": { "SIFTBEAM_API_KEY": "le_live_..." }
       }
     }
@@ -56,7 +56,7 @@ Claude Desktop (claude_desktop_config.json):
 Claude Code:
   claude mcp add siftbeam \\
     --env SIFTBEAM_API_KEY=le_live_... \\
-    -- npx -y @siftbeam/mcp
+    -- npx -y @siftbeam.dev/mcp
 
 Docs: https://siftbeam.dev/docs/agents
 `;

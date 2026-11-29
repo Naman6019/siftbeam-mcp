@@ -30,7 +30,7 @@ the export. `skills/find-buying-intent/SKILL.md` is shared by both clients.
 ## Publish (maintainers)
 
 ```bash
-npm publish                      # npm: @siftbeam/mcp
+npm publish                      # npm: @siftbeam.dev/mcp
 mcp-publisher publish            # official MCP Registry, reads server.json
 npm run mcpb && smithery mcp publish ./dist/siftbeam-mcp-<version>.mcpb -n siftbeam/mcp
 npm run standalone

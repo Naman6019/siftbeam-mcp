@@ -21,7 +21,7 @@ Nothing is ever posted for you.
 
 ## Install
 
-Every client runs the same command, `npx -y @siftbeam/mcp`, with your
+Every client runs the same command, `npx -y @siftbeam.dev/mcp`, with your
 key in `SIFTBEAM_API_KEY`. Node 20 or newer is required.
 
 > Renamed from `@launchengine-dev/mcp`. The legacy
@@ -43,7 +43,7 @@ Or add it by hand, in `~/Library/Application Support/Claude/claude_desktop_confi
   "mcpServers": {
     "siftbeam": {
       "command": "npx",
-      "args": ["-y", "@siftbeam/mcp"],
+      "args": ["-y", "@siftbeam.dev/mcp"],
       "env": { "SIFTBEAM_API_KEY": "le_live_..." }
     }
   }
@@ -55,7 +55,7 @@ Or add it by hand, in `~/Library/Application Support/Claude/claude_desktop_confi
 ```bash
 claude mcp add siftbeam \
   --env SIFTBEAM_API_KEY=le_live_... \
-  -- npx -y @siftbeam/mcp
+  -- npx -y @siftbeam.dev/mcp
 ```
 
 ### Cursor, Cline and Windsurf
@@ -87,7 +87,7 @@ the key once and keep it out of the file:
     "siftbeam": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@siftbeam/mcp"],
+      "args": ["-y", "@siftbeam.dev/mcp"],
       "env": { "SIFTBEAM_API_KEY": "${input:siftbeam-key}" }
     }
   }
@@ -223,7 +223,7 @@ prints one line to stderr, then waits for an MCP client to send JSON-RPC on
 stdin.
 
 ```
-$ npx -y @siftbeam/mcp
+$ npx -y @siftbeam.dev/mcp
 [siftbeam-mcp] v0.0.4 ready on stdio (API: https://siftbeam.dev/api). Key loaded.
 ```
 
@@ -247,7 +247,7 @@ never links its `bin`. Run it from anywhere else.
 
 - Reference: <https://siftbeam.dev/docs/agents>
 - Issues: <https://github.com/Naman6019/siftbeam-mcp/issues>
-- npm: [`@siftbeam/mcp`](https://www.npmjs.com/package/@siftbeam/mcp)
+- npm: [`@siftbeam.dev/mcp`](https://www.npmjs.com/package/@siftbeam.dev/mcp)
 
 ## License
 

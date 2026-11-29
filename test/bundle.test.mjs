@@ -37,7 +37,7 @@ const check = (name, cond, extra = "") => {
 };
 
 if (!existsSync(cli)) {
-  console.error(`\n${cli} does not exist. Run: pnpm --filter @siftbeam/mcp bundle\n`);
+  console.error(`\n${cli} does not exist. Run: pnpm --filter @siftbeam.dev/mcp bundle\n`);
   process.exit(1);
 }
 
@@ -166,7 +166,7 @@ const LIST = { jsonrpc: "2.0", id: 2, method: "tools/list" };
 // ---------------------------------------------------------------------------
 console.log("\n=== the artifact is runnable as a bin ===\n");
 {
-  // The shebang is what makes `npx @siftbeam/mcp` work at all.
+  // The shebang is what makes `npx @siftbeam.dev/mcp` work at all.
   const head = readFileSync(cli, "utf8").slice(0, 64);
   check("starts with a node shebang", head.startsWith("#!/usr/bin/env node"), head.split("\n")[0]);
 
@@ -335,7 +335,7 @@ console.log("\n=== no private package leaked into the artifact ===\n");
 // ---------------------------------------------------------------------------
 console.log("\n=== --help and --version exit instead of waiting ===\n");
 {
-  // Without this, `npx @siftbeam/mcp --help` starts the server and waits
+  // Without this, `npx @siftbeam.dev/mcp --help` starts the server and waits
   // forever on stdin, because the arguments are ignored. Someone checking
   // whether the install worked would conclude it is broken.
   const help = await runToCompletion(["--help"]);

@@ -1,5 +1,5 @@
 {
-  "name": "@siftbeam/mcp",
+  "name": "@siftbeam.dev/mcp",
   "version": "0.0.4",
   "mcpName": "io.github.Naman6019/siftbeam-mcp",
   "description": "MCP server for Siftbeam.dev: find public posts on Reddit, Hacker News and the web where someone is asking for a product like yours, scored 1-100 for buying intent, with reply drafts you review and post.",
