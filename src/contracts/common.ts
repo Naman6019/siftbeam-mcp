@@ -3,6 +3,23 @@ import { z } from "zod";
 export const idSchema = z.string().uuid();
 export const isoDateTimeSchema = z.string().datetime({ offset: true });
 
+/**
+ * A URL a client may follow as a link.
+ *
+ * `z.string().url()` accepts any registered scheme, including `javascript:`,
+ * `data:` and `ftp:`. React 19 neutralises a `javascript:` href at render time,
+ * but the contract is the wrong place to rely on one consumer's defence: Slack
+ * mrkdwn (S-09), CSV exports and future clients each need their own guard, and
+ * the schema is the only place every consumer sees. `http:`/`https:` only.
+ */
+export const httpUrlSchema = z
+  .string()
+  .url()
+  .refine(
+    (value) => /^https?:\/\//i.test(value),
+    "URL must use the http or https scheme",
+  );
+
 export const paginationSchema = z.object({
   limit: z.number().int().min(1).max(100).default(20),
   cursor: z.string().optional(),

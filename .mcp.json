@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "siftbeam": {
+      "type": "http",
+      "url": "https://siftbeam.dev/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${user_config.api_key}"
+      }
+    }
+  }
+}

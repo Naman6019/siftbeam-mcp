@@ -1,17 +1,17 @@
 {
-  "name": "@launchengine-dev/mcp",
+  "name": "@siftbeam/mcp",
   "version": "0.0.4",
-  "mcpName": "io.github.Naman6019/launchengine-dev",
-  "description": "MCP server for LaunchEngine.dev: find public posts on Reddit, Hacker News and the web where someone is asking for a product like yours, scored 1-100 for buying intent, with reply drafts you review and post.",
+  "mcpName": "io.github.Naman6019/siftbeam-mcp",
+  "description": "MCP server for Siftbeam.dev: find public posts on Reddit, Hacker News and the web where someone is asking for a product like yours, scored 1-100 for buying intent, with reply drafts you review and post.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://launchengine.dev/docs/agents",
+  "homepage": "https://siftbeam.dev/docs/agents",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Naman6019/launchengine-mcp.git"
+    "url": "git+https://github.com/Naman6019/siftbeam-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/Naman6019/launchengine-mcp/issues"
+    "url": "https://github.com/Naman6019/siftbeam-mcp/issues"
   },
   "keywords": [
     "mcp",
@@ -27,7 +27,7 @@
     "gtm"
   ],
   "bin": {
-    "launchengine-dev-mcp": "dist/cli.js"
+    "siftbeam-mcp": "dist/cli.js"
   },
   "files": [
     "dist/cli.js",
@@ -45,12 +45,13 @@
     "prepublishOnly": "npm run build && npm run bundle",
     "dev": "tsx watch src/main.ts",
     "start": "node dist/main.js",
-    "test": "npm run build && npm run bundle && node --test test/*.test.mjs",
+    "test": "npm run build && npm run bundle && npm run standalone && node --test test/*.test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "mcpb": "node scripts/mcpb.mjs"
+    "mcpb": "node scripts/mcpb.mjs",
+    "standalone": "node scripts/standalone.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.18.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^3.25.76"
   },
   "devDependencies": {

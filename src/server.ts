@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { toolNames, tools } from "./contracts/index.js";
+import { MCP_INSTRUCTIONS, toolNames, tools } from "./contracts/index.js";
 import { agentConfigSchema, createApiClient, ToolCallError } from "./client.js";
 
 /**
@@ -20,20 +20,11 @@ declare const __MCP_VERSION__: string;
 const VERSION = typeof __MCP_VERSION__ === "string" ? __MCP_VERSION__ : "dev";
 
 /**
- * Sent to the client in the `initialize` result; clients that support it put
- * this in the model's context once, before any tool is called.
- *
- * It carries what no single tool description can: the order to call things in,
- * what costs credits, and that nothing is ever posted. Kept short, because it is
- * read on every session whether or not a tool is used.
+ * The handshake instructions come from the contract registry, not this file, so
+ * the stdio package and the remote `/api/mcp` endpoint cannot tell an agent two
+ * different things (see `MCP_INSTRUCTIONS` in packages/contracts).
  */
-export const INSTRUCTIONS = `LaunchEngine.dev finds public posts (Reddit, Hacker News, the open web) where someone is asking for a product like the user's, scores each 1-100 for buying intent, and drafts replies for a person to post.
-
-Typical flow: list_projects -> find_intent_signals (project_id) -> get_intent_details or draft_reply (intent_id).
-
-Costs: find_intent_signals and draft_reply cost 1 credit each; everything else is free. Check get_credit_balance before a batch. find_intent_signals with scan: true also uses the workspace's daily scan allowance, so prefer reading stored signals.
-
-Nothing is ever posted. Show drafts to the user to edit and post themselves; automated self-promotion is treated as spam by Reddit and Hacker News.`;
+export const INSTRUCTIONS = MCP_INSTRUCTIONS;
 
 /**
  * The MCP server is generated from the shared contract registry, so a tool is
@@ -42,10 +33,10 @@ Nothing is ever posted. Show drafts to the user to edit and post themselves; aut
 export function buildServer(config: ReturnType<typeof agentConfigSchema.parse>) {
   const server = new McpServer(
     {
-      name: "launchengine-dev",
-      title: "LaunchEngine.dev",
+      name: "siftbeam",
+      title: "Siftbeam.dev",
       version: VERSION,
-      websiteUrl: "https://launchengine.dev/docs/agents",
+      websiteUrl: "https://siftbeam.dev/docs/agents",
     },
     { instructions: INSTRUCTIONS },
   );

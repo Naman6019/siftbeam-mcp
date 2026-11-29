@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Build the MCPB bundle: `dist/launchengine-dev-<version>.mcpb`.
+ * Build the MCPB bundle: `dist/siftbeam-mcp-<version>.mcpb`.
  *
  * An MCPB (MCP Bundle) is a zip with a `manifest.json` and the server's code.
  * It is how a local stdio server is distributed outside npm: Claude Desktop
  * installs one with a double click and prompts for the API key itself, and
  * Smithery publishes local servers only in this form
- * (`smithery mcp publish ./dist/launchengine-dev-<version>.mcpb`).
+ * (`smithery mcp publish ./dist/siftbeam-mcp-<version>.mcpb`).
  *
  * ## One file, everything inlined
  *
@@ -32,7 +32,7 @@ import { fileURLToPath } from "node:url";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const stage = join(root, "dist", "mcpb");
-const out = join(root, "dist", `launchengine-dev-${pkg.version}.mcpb`);
+const out = join(root, "dist", `siftbeam-mcp-${pkg.version}.mcpb`);
 
 rmSync(stage, { recursive: true, force: true });
 mkdirSync(join(stage, "server"), { recursive: true });
@@ -101,22 +101,22 @@ const repoUrl = String(pkg.repository?.url ?? "").replace(/^git\+/, "");
 
 const manifest = {
   manifest_version: "0.3",
-  name: "launchengine-dev",
-  display_name: "LaunchEngine.dev",
+  name: "siftbeam",
+  display_name: "Siftbeam.dev",
   version: pkg.version,
   description:
     "Find public posts where someone is asking for a product like yours, scored 1-100 for buying intent, with reply drafts you review and post.",
   long_description:
-    "LaunchEngine.dev scans Reddit, Hacker News and the open web for posts where someone is asking for a tool like yours, scores each one 1-100 for buying intent, and drafts a reply for you to edit and post yourself. Nothing is ever posted for you. Two tools cost a credit (find_intent_signals, draft_reply); the rest are free, and a new workspace starts with 100 credits.",
-  author: { name: "LaunchEngine.dev", url: "https://launchengine.dev" },
+    "Siftbeam.dev scans Reddit, Hacker News and the open web for posts where someone is asking for a tool like yours, scores each one 1-100 for buying intent, and drafts a reply for you to edit and post yourself. Nothing is ever posted for you. Two tools cost a credit (find_intent_signals, draft_reply); the rest are free, and a new workspace starts with 100 credits.",
+  author: { name: "Siftbeam.dev", url: "https://siftbeam.dev" },
   repository: { type: "git", url: repoUrl },
-  homepage: "https://launchengine.dev",
-  documentation: "https://launchengine.dev/docs/agents",
+  homepage: "https://siftbeam.dev",
+  documentation: "https://siftbeam.dev/docs/agents",
   support: pkg.bugs?.url,
   icon: "icon.png",
   license: pkg.license,
   keywords: pkg.keywords,
-  privacy_policies: ["https://launchengine.dev/privacy"],
+  privacy_policies: ["https://siftbeam.dev/privacy"],
   compatibility: {
     platforms: ["darwin", "win32", "linux"],
     runtimes: { node: pkg.engines?.node ?? ">=20" },
@@ -125,7 +125,7 @@ const manifest = {
     api_key: {
       type: "string",
       title: "API key",
-      description: "Your workspace key (le_live_...). Create one at launchengine.dev under Dashboard > Agents.",
+      description: "Your workspace key (le_live_...). Create one at siftbeam.dev under Dashboard > Agents.",
       sensitive: true,
       required: true,
     },
@@ -136,7 +136,7 @@ const manifest = {
     mcp_config: {
       command: "node",
       args: ["${__dirname}/server/index.js"],
-      env: { LAUNCHENGINE_DEV_API_KEY: "${user_config.api_key}" },
+      env: { SIFTBEAM_API_KEY: "${user_config.api_key}" },
     },
   },
   tools: tools.map((t) => ({ name: t.name, description: t.description })),

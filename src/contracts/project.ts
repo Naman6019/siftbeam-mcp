@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { idSchema, isoDateTimeSchema } from "./common.js";
+import { httpUrlSchema, idSchema, isoDateTimeSchema } from "./common.js";
 
 export const projectSchema = z.object({
   id: idSchema,
   workspace_id: idSchema,
   name: z.string().min(1).max(120),
-  url: z.string().url(),
+  url: httpUrlSchema,
   tagline: z.string().max(120).nullable(),
   description: z.string().min(1),
   target_icp: z.string().min(1),

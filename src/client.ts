@@ -5,20 +5,20 @@ import { errorCodeSchema } from "./contracts/index.js";
  * The API a published install talks to by default.
  *
  * Production, not localhost. This package is installed by *customers*, who are
- * not running the API — a localhost default meant `npx @launchengine-dev/mcp`
+ * not running the API — a localhost default meant `npx @siftbeam/mcp`
  * failed to connect for every one of them until they discovered and set an
  * environment variable they had no reason to know about. Local development sets
- * `LAUNCHENGINE_DEV_API_URL` explicitly, which is the correct direction for the
+ * `SIFTBEAM_API_URL` explicitly, which is the correct direction for the
  * override to point.
  */
-export const DEFAULT_API_BASE_URL = "https://launchengine.dev/api";
+export const DEFAULT_API_BASE_URL = "https://siftbeam.dev/api";
 
 export const agentConfigSchema = z.object({
   apiBaseUrl: z
     .string()
     .url()
     .default(DEFAULT_API_BASE_URL)
-    .describe("LaunchEngine.dev REST API base URL"),
+    .describe("Siftbeam.dev REST API base URL"),
   apiKey: z.string().min(1).optional(),
   /** Per-request timeout in milliseconds. */
   timeoutMs: z.number().int().positive().default(30_000),
@@ -67,7 +67,7 @@ export function createApiClient(config: AgentConfig): ApiClient {
       if (!config.apiKey) {
         throw new ToolCallError(
           "UNAUTHORIZED_KEY",
-          "LAUNCHENGINE_DEV_API_KEY is not set.",
+          "SIFTBEAM_API_KEY is not set.",
         );
       }
 
@@ -95,7 +95,7 @@ export function createApiClient(config: AgentConfig): ApiClient {
           "UPSTREAM_ERROR",
           aborted
             ? `Request to ${toolName} timed out after ${config.timeoutMs}ms.`
-            : `Could not reach the LaunchEngine.dev API: ${
+            : `Could not reach the Siftbeam.dev API: ${
                 err instanceof Error ? err.message : "unknown error"
               }`,
           true,

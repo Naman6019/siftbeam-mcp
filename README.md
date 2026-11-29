@@ -1,18 +1,19 @@
-# LaunchEngine.dev MCP server
+# Siftbeam.dev MCP server
 
 Find public posts where someone is asking for a product like yours, while they
 are still choosing.
 
-[LaunchEngine.dev](https://launchengine.dev) scans Reddit, Hacker News and the
+[Siftbeam.dev](https://siftbeam.dev) scans Reddit, Hacker News and the
 open web for posts that match your product, scores each one 1–100 for buying
 intent, and drafts a reply for you to edit and post. This server gives any MCP
-client (Claude, Cursor, VS Code, Cline, Windsurf) the same data as six tools.
+client (Claude Code, Antigravity, Cursor, VS Code, Cline, Windsurf) the same
+data as six tools, over a remote HTTP endpoint or a local stdio process.
 
 Nothing is ever posted for you.
 
 ## Quick start
 
-1. Sign up at [launchengine.dev](https://launchengine.dev). A new workspace
+1. Sign up at [siftbeam.dev](https://siftbeam.dev). A new workspace
    starts with **100 credits, no card required**.
 2. Create a project for your product, then an API key under
    **Dashboard → Agents**. Keys look like `le_live_...`.
@@ -20,13 +21,18 @@ Nothing is ever posted for you.
 
 ## Install
 
-Every client runs the same command, `npx -y @launchengine-dev/mcp`, with your
-key in `LAUNCHENGINE_DEV_API_KEY`. Node 20 or newer is required.
+Every client runs the same command, `npx -y @siftbeam/mcp`, with your
+key in `SIFTBEAM_API_KEY`. Node 20 or newer is required.
+
+> Renamed from `@launchengine-dev/mcp`. The legacy
+> `LAUNCHENGINE_DEV_API_KEY` and `LAUNCHENGINE_DEV_API_URL` variables are still
+> read when the `SIFTBEAM_*` names are not set, so an existing config keeps
+> working after you swap the package name.
 
 ### Claude Desktop
 
 Download the `.mcpb` bundle from the
-[latest release](https://github.com/Naman6019/launchengine-mcp/releases/latest)
+[latest release](https://github.com/Naman6019/siftbeam-mcp/releases/latest)
 and open it: Claude Desktop installs it and asks for the key.
 
 Or add it by hand, in `~/Library/Application Support/Claude/claude_desktop_config.json`
@@ -35,10 +41,10 @@ Or add it by hand, in `~/Library/Application Support/Claude/claude_desktop_confi
 ```json
 {
   "mcpServers": {
-    "launchengine": {
+    "siftbeam": {
       "command": "npx",
-      "args": ["-y", "@launchengine-dev/mcp"],
-      "env": { "LAUNCHENGINE_DEV_API_KEY": "le_live_..." }
+      "args": ["-y", "@siftbeam/mcp"],
+      "env": { "SIFTBEAM_API_KEY": "le_live_..." }
     }
   }
 }
@@ -47,9 +53,9 @@ Or add it by hand, in `~/Library/Application Support/Claude/claude_desktop_confi
 ### Claude Code
 
 ```bash
-claude mcp add launchengine \
-  --env LAUNCHENGINE_DEV_API_KEY=le_live_... \
-  -- npx -y @launchengine-dev/mcp
+claude mcp add siftbeam \
+  --env SIFTBEAM_API_KEY=le_live_... \
+  -- npx -y @siftbeam/mcp
 ```
 
 ### Cursor, Cline and Windsurf
@@ -72,25 +78,89 @@ the key once and keep it out of the file:
   "inputs": [
     {
       "type": "promptString",
-      "id": "launchengine-key",
-      "description": "LaunchEngine.dev API key (le_live_...)",
+      "id": "siftbeam-key",
+      "description": "Siftbeam.dev API key (le_live_...)",
       "password": true
     }
   ],
   "servers": {
-    "launchengine": {
+    "siftbeam": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@launchengine-dev/mcp"],
-      "env": { "LAUNCHENGINE_DEV_API_KEY": "${input:launchengine-key}" }
+      "args": ["-y", "@siftbeam/mcp"],
+      "env": { "SIFTBEAM_API_KEY": "${input:siftbeam-key}" }
     }
   }
 }
 ```
 
+## Remote MCP — no npm, no Node
+
+The same six tools are served over Streamable HTTP at
+`https://siftbeam.dev/api/mcp`, authenticated with the same workspace key. This
+is the shortest path: nothing is installed and nothing runs on your machine.
+
+```bash
+claude mcp add --transport http siftbeam https://siftbeam.dev/api/mcp \
+  --header "Authorization: Bearer le_live_..."
+```
+
+Antigravity (App, IDE and CLI) uses `serverUrl` in
+`~/.gemini/config/mcp_config.json`, or `.agents/mcp_config.json` for one
+workspace:
+
+```json
+{
+  "mcpServers": {
+    "siftbeam": {
+      "serverUrl": "https://siftbeam.dev/api/mcp",
+      "headers": { "Authorization": "Bearer le_live_..." }
+    }
+  }
+}
+```
+
+Cursor and Windsurf take the same entry under `url` instead of `serverUrl`.
+
+## Installer — still no npm
+
+`install.sh` writes a client's configuration directly. It defaults to the remote
+endpoint, so it needs neither npm nor Node:
+
+```bash
+curl -fsSL https://siftbeam.dev/install.sh | sh -s -- \
+  --client claude-code --key le_live_...
+```
+
+`--client` accepts `claude-code`, `antigravity`, `cursor`, or `print` (prints
+the JSON and writes nothing). Add `--stdio` to download a self-contained bundle
+from the latest release and run it with Node instead; the installer verifies the
+published SHA-256 before using it.
+
+## Claude Code plugin
+
+The plugin bundles the remote server and the `find-buying-intent` skill, and
+prompts for the key once instead of putting it in a project file:
+
+```bash
+/plugin marketplace add Naman6019/siftbeam-mcp
+/plugin install siftbeam@siftbeam
+```
+
+## Antigravity plugin
+
+The same repository is an Antigravity plugin: `.antigravity-plugin/plugin.json`
+points at `mcp_config.json` (which asks for `SIFTBEAM_API_KEY` when enabled) and
+the shared `find-buying-intent` skill.
+
+```bash
+git clone https://github.com/Naman6019/siftbeam-mcp
+agy plugin install ./siftbeam-mcp
+```
+
 ## What to ask
 
-- "List my LaunchEngine projects."
+- "List my Siftbeam projects."
 - "Find posts from the last 7 days scoring 80 or more for my project."
 - "Scan live sources now, then show me the top five." *(uses a daily scan)*
 - "Show me the full post for the top signal, then draft a technical reply."
@@ -110,7 +180,7 @@ the key once and keep it out of the file:
 
 Every parameter is described in the tool schema your client receives. The full
 reference, generated from the same schemas, is at
-<https://launchengine.dev/docs/agents>.
+<https://siftbeam.dev/docs/agents>.
 
 The tools carry MCP annotations, so a client can ask before the two that spend
 credits: neither is marked read-only, even though they only read posts.
@@ -138,8 +208,10 @@ additionally spends the daily scan allowance.
 
 | Variable | Required | Default | Purpose |
 | :--- | :--- | :--- | :--- |
-| `LAUNCHENGINE_DEV_API_KEY` | yes | — | Workspace key, `le_live_...`. Every call fails with `UNAUTHORIZED_KEY` without it |
-| `LAUNCHENGINE_DEV_API_URL` | no | `https://launchengine.dev/api` | API base URL. Only set this when running the API yourself |
+| `SIFTBEAM_API_KEY` | yes | — | Workspace key, `le_live_...`. Every call fails with `UNAUTHORIZED_KEY` without it |
+| `SIFTBEAM_API_URL` | no | `https://siftbeam.dev/api` | API base URL. Only set this when running the API yourself |
+| `LAUNCHENGINE_DEV_API_KEY` | no | — | Legacy name, read only when `SIFTBEAM_API_KEY` is unset |
+| `LAUNCHENGINE_DEV_API_URL` | no | — | Legacy name, read only when `SIFTBEAM_API_URL` is unset |
 
 The server starts and lists its tools without a key, so a client or registry
 can inspect it before you have one.
@@ -151,8 +223,8 @@ prints one line to stderr, then waits for an MCP client to send JSON-RPC on
 stdin.
 
 ```
-$ npx -y @launchengine-dev/mcp
-[launchengine-dev-mcp] v0.0.4 ready on stdio (API: https://launchengine.dev/api). Key loaded.
+$ npx -y @siftbeam/mcp
+[siftbeam-mcp] v0.0.4 ready on stdio (API: https://siftbeam.dev/api). Key loaded.
 ```
 
 If you do not see that line, the install failed. `--help` prints usage and
@@ -167,16 +239,17 @@ has. `get_credit_balance` shows the balance; the Billing page shows plans.
 **`RATE_LIMITED` from a scan.** The day's scans are used up. Read stored
 signals instead (`scan: false`), or wait for the allowance to reset.
 
-**`'launchengine-dev-mcp' is not recognized`.** You ran `npx` from inside this
+**`'siftbeam-mcp' is not recognized`.** You ran `npx` from inside this
 package's own directory, where npm treats it as the package you asked for and
 never links its `bin`. Run it from anywhere else.
 
 ## Links
 
-- Reference: <https://launchengine.dev/docs/agents>
-- Issues: <https://github.com/Naman6019/launchengine-mcp/issues>
-- npm: [`@launchengine-dev/mcp`](https://www.npmjs.com/package/@launchengine-dev/mcp)
+- Reference: <https://siftbeam.dev/docs/agents>
+- Issues: <https://github.com/Naman6019/siftbeam-mcp/issues>
+- npm: [`@siftbeam/mcp`](https://www.npmjs.com/package/@siftbeam/mcp)
 
 ## License
 
 MIT
+

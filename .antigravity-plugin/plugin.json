@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "siftbeam",
+  "displayName": "Siftbeam.dev",
+  "version": "0.0.4",
+  "description": "Reddit, Hacker News and open-web buying-intent signals, scored 1-100, with reply drafts a person reviews and posts.",
+  "logo": "icon.png",
+  "suggestedPrompts": [
+    "Find posts from the last 7 days scoring 80 or more for my project",
+    "Draft a technical reply to the top signal",
+    "How many credits do I have left?"
+  ],
+  "author": {
+    "name": "Siftbeam.dev",
+    "url": "https://siftbeam.dev"
+  },
+  "homepage": "https://siftbeam.dev/mcp",
+  "repository": "https://github.com/Naman6019/siftbeam-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "reddit",
+    "hacker-news",
+    "buying-intent",
+    "lead-generation"
+  ]
+}

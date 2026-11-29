@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "siftbeam": {
+      "serverUrl": "https://siftbeam.dev/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SIFTBEAM_API_KEY}"
+      },
+      "variables": [
+        {
+          "name": "SIFTBEAM_API_KEY",
+          "title": "Siftbeam.dev API key",
+          "description": "Workspace key from the Agents page. It starts with le_live_ and can be revoked there.",
+          "link": "https://siftbeam.dev/dashboard/agents"
+        }
+      ]
+    }
+  }
+}

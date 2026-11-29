@@ -1,5 +1,6 @@
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -36,7 +37,7 @@ const check = (name, cond, extra = "") => {
 };
 
 if (!existsSync(cli)) {
-  console.error(`\n${cli} does not exist. Run: pnpm --filter @launchengine-dev/mcp bundle\n`);
+  console.error(`\n${cli} does not exist. Run: pnpm --filter @siftbeam/mcp bundle\n`);
   process.exit(1);
 }
 
@@ -165,7 +166,7 @@ const LIST = { jsonrpc: "2.0", id: 2, method: "tools/list" };
 // ---------------------------------------------------------------------------
 console.log("\n=== the artifact is runnable as a bin ===\n");
 {
-  // The shebang is what makes `npx @launchengine-dev/mcp` work at all.
+  // The shebang is what makes `npx @siftbeam/mcp` work at all.
   const head = readFileSync(cli, "utf8").slice(0, 64);
   check("starts with a node shebang", head.startsWith("#!/usr/bin/env node"), head.split("\n")[0]);
 
@@ -184,7 +185,7 @@ console.log("\n=== the artifact is runnable as a bin ===\n");
   }
   check("every stdout line is valid JSON (stdio protocol clean)", parsed !== null,
     out.slice(0, 200));
-  check("the handshake names the server", parsed?.result?.serverInfo?.name === "launchengine-dev",
+  check("the handshake names the server", parsed?.result?.serverInfo?.name === "siftbeam",
     JSON.stringify(parsed?.result?.serverInfo));
   check("it advertises tools", parsed?.result?.capabilities?.tools !== undefined);
   check("the handshake carries usage instructions",
@@ -288,7 +289,7 @@ console.log("\n=== no private package leaked into the artifact ===\n");
     JSON.stringify(pkg.dependencies));
   // npm normalises a leading `./` off a bin path on publish, so accept either
   // spelling rather than asserting a form npm itself rewrites.
-  const binPath = String(pkg.bin?.["launchengine-dev-mcp"] ?? "").replace(/^\.\//, "");
+  const binPath = String(pkg.bin?.["siftbeam-mcp"] ?? "").replace(/^\.\//, "");
   check("the bin points at the bundled file", binPath === "dist/cli.js",
     JSON.stringify(pkg.bin));
   check("the files list ships the bundle and the readme",
@@ -309,9 +310,22 @@ console.log("\n=== no private package leaked into the artifact ===\n");
     server.version === pkg.version && npmEntry?.version === pkg.version,
     `${server.version} / ${npmEntry?.version} vs ${pkg.version}`);
   check("server.json points at this npm package", npmEntry?.identifier === pkg.name, npmEntry?.identifier);
+
+  // The remote endpoint is part of the same listing: a registry client should
+  // not have to install anything to use it, and it must ask for the key.
+  const remote = server.remotes?.find((r) => r.type === "streamable-http");
+  check("server.json advertises the remote endpoint",
+    remote?.url === "https://siftbeam.dev/api/mcp", String(remote?.url));
+  check("the remote transport sends the key as a bearer header",
+    remote?.headers?.some(
+      (h) => h.name === "Authorization" && h.isRequired === true && /\{api_key\}/.test(String(h.value)),
+    ),
+    JSON.stringify(remote?.headers));
+  check("and declares the key as a required secret variable",
+    remote?.variables?.api_key?.isRequired === true && remote?.variables?.api_key?.isSecret === true);
   check("server.json declares the API key as a required secret",
     npmEntry?.environmentVariables?.some(
-      (v) => v.name === "LAUNCHENGINE_DEV_API_KEY" && v.isRequired === true && v.isSecret === true,
+      (v) => v.name === "SIFTBEAM_API_KEY" && v.isRequired === true && v.isSecret === true,
     ));
   check("the registry description fits its 100-character limit",
     typeof server.description === "string" && server.description.length <= 100,
@@ -321,14 +335,14 @@ console.log("\n=== no private package leaked into the artifact ===\n");
 // ---------------------------------------------------------------------------
 console.log("\n=== --help and --version exit instead of waiting ===\n");
 {
-  // Without this, `npx @launchengine-dev/mcp --help` starts the server and waits
+  // Without this, `npx @siftbeam/mcp --help` starts the server and waits
   // forever on stdin, because the arguments are ignored. Someone checking
   // whether the install worked would conclude it is broken.
   const help = await runToCompletion(["--help"]);
   check("--help exits rather than starting the server", help.code === 0, `exit ${help.code}`);
   check("--help prints usage", /Usage:/.test(help.out), help.out.slice(0, 80));
   check("--help names the required env var",
-    /LAUNCHENGINE_DEV_API_KEY/.test(help.out), help.out.slice(0, 120));
+    /SIFTBEAM_API_KEY/.test(help.out), help.out.slice(0, 120));
 
   const version = await runToCompletion(["--version"]);
   check("--version exits", version.code === 0, `exit ${version.code}`);
@@ -400,13 +414,13 @@ console.log("\n=== the default API base URL points at production ===\n");
   // discover an environment variable they had no reason to know about - which is
   // what the first prepared release nearly shipped with.
   check("the bundle defaults to the production API, not localhost",
-    bundle.includes("https://launchengine.dev/api") && !bundle.includes("http://localhost:3000/api"),
+    bundle.includes("https://siftbeam.dev/api") && !bundle.includes("http://localhost:3000/api"),
     "a localhost default is present in the published artifact");
 
   // The env override must still work, or local development against a dev server
   // is impossible. Asserted by running the real artifact with the variable set
   // and confirming it does not crash on parse.
-  const { out } = await exchange([INIT], { LAUNCHENGINE_DEV_API_URL: "http://localhost:3939/api" });
+  const { out } = await exchange([INIT], { SIFTBEAM_API_URL: "http://localhost:3939/api" });
   let handshake = null;
   for (const line of out.split("\n")) {
     if (!line.trim()) continue;
@@ -417,8 +431,25 @@ console.log("\n=== the default API base URL points at production ===\n");
       // ignore
     }
   }
-  check("the env override still starts cleanly", handshake?.result?.serverInfo?.name === "launchengine-dev",
+  check("the env override still starts cleanly", handshake?.result?.serverInfo?.name === "siftbeam",
     out.slice(0, 160));
+
+  // A config written for the pre-rename package sets LAUNCHENGINE_DEV_API_URL
+  // (and the key). Both are fallbacks now, so the same artifact has to start
+  // when only the legacy names are present.
+  const legacy = await exchange([INIT], { LAUNCHENGINE_DEV_API_URL: "http://localhost:3939/api" });
+  let legacyHandshake = null;
+  for (const line of legacy.out.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const msg = JSON.parse(line);
+      if (msg.id === 1) legacyHandshake = msg;
+    } catch {
+      // ignore
+    }
+  }
+  check("the legacy LAUNCHENGINE_DEV_API_URL is still read",
+    legacyHandshake?.result?.serverInfo?.name === "siftbeam", legacy.out.slice(0, 160));
 }
 
 // ---------------------------------------------------------------------------
@@ -426,16 +457,23 @@ console.log("\n=== it fails loudly with no key, rather than silently ===\n");
 {
   // Without a key the client must refuse. Silently returning empty results would
   // look like "no signals found" instead of "you are not authenticated".
-  const { out } = await exchange([
-    INIT,
-    { jsonrpc: "2.0", method: "notifications/initialized" },
-    {
-      jsonrpc: "2.0",
-      id: 3,
-      method: "tools/call",
-      params: { name: "list_projects", arguments: {} },
-    },
-  ]);
+  //
+  // The two variables are passed empty rather than omitted: a developer shell
+  // that exports SIFTBEAM_API_KEY (or the legacy name) is common, and an
+  // inherited key makes this assertion test nothing. Empty is treated as unset.
+  const { out } = await exchange(
+    [
+      INIT,
+      { jsonrpc: "2.0", method: "notifications/initialized" },
+      {
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "list_projects", arguments: {} },
+      },
+    ],
+    { SIFTBEAM_API_KEY: "", LAUNCHENGINE_DEV_API_KEY: "" },
+  );
 
   let call = null;
   for (const line of out.split("\n")) {
@@ -452,6 +490,49 @@ console.log("\n=== it fails loudly with no key, rather than silently ===\n");
   check("a keyless call reports an error", call?.result?.isError === true ||
     /UNAUTHORIZED_KEY/.test(text), text.slice(0, 160));
   check("and names the missing key", /UNAUTHORIZED_KEY/.test(text), text.slice(0, 160));
+}
+
+console.log("\n=== the curl installer artifact is self-contained ===\n");
+{
+  // install.sh downloads this one file and runs it with `node`, on a machine
+  // that has never seen npm. A bare SDK import left in it would resolve here
+  // (node_modules is next door) and fail for every user, so it is copied to an
+  // empty directory and run from there.
+  const standalone = join(root, "dist", "siftbeam-mcp.mjs");
+  check("the standalone bundle was built", existsSync(standalone));
+
+  if (existsSync(standalone)) {
+    const text = readFileSync(standalone, "utf8");
+    check(
+      "no bare SDK import survives",
+      !/^\s*import[^\n]*@modelcontextprotocol\/sdk/m.test(text) &&
+        !/require\(\s*["']@modelcontextprotocol\/sdk/m.test(text),
+      "a bare import survives in the curl artifact",
+    );
+    check("it carries the node shebang", text.startsWith("#!/usr/bin/env node"));
+
+    const dir = mkdtempSync(join(tmpdir(), "siftbeam-standalone-"));
+    const copy = join(dir, "siftbeam-mcp.mjs");
+    copyFileSync(standalone, copy);
+    const run = spawnSync(process.execPath, [copy, "--version"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    check("it runs from a directory with no node_modules", run.status === 0,
+      String(run.stderr).slice(0, 200));
+    const pkgVersion = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+    check("and reports the manifest version", run.stdout.trim() === pkgVersion,
+      `${run.stdout.trim()} vs ${pkgVersion}`);
+
+    // The checksum is what install.sh verifies before it will use the download.
+    const shaFile = `${standalone}.sha256`;
+    check("a checksum is published beside it", existsSync(shaFile));
+    if (existsSync(shaFile)) {
+      check("the checksum names the file", readFileSync(shaFile, "utf8").includes("siftbeam-mcp.mjs"));
+    }
+
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 console.log(`\n${passed} passed, ${failed} failed\n`);

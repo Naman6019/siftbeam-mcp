@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { idSchema, isoDateTimeSchema } from "./common.js";
+import { httpUrlSchema, idSchema, isoDateTimeSchema } from "./common.js";
 
 export const socialIntentSchema = z.object({
   id: idSchema,
   project_id: idSchema,
   platform: z.enum(["reddit", "twitter", "hackernews"]),
-  source_url: z.string().url(),
+  source_url: httpUrlSchema,
   content_hash: z.string(),
   post_title: z.string(),
   post_snippet: z.string(),
