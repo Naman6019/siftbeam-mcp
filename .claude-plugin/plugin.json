@@ -8,6 +8,7 @@
     "url": "https://siftbeam.dev"
   },
   "homepage": "https://siftbeam.dev/mcp",
+  "privacyPolicyUrl": "https://siftbeam.dev/privacy",
   "repository": "https://github.com/Naman6019/siftbeam-mcp",
   "license": "MIT",
   "keywords": [
