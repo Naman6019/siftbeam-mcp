@@ -1,0 +1,31 @@
+{
+  "name": "siftbeam",
+  "displayName": "Siftbeam.dev",
+  "version": "0.0.4",
+  "description": "Reddit, Hacker News and open-web buying-intent signals, scored 1-100, with reply drafts a person reviews and posts.",
+  "author": {
+    "name": "Siftbeam.dev",
+    "url": "https://siftbeam.dev"
+  },
+  "homepage": "https://siftbeam.dev/mcp",
+  "privacyPolicyUrl": "https://siftbeam.dev/privacy",
+  "repository": "https://github.com/Naman6019/siftbeam-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "reddit",
+    "hacker-news",
+    "buying-intent",
+    "lead-generation"
+  ],
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "Siftbeam.dev API key",
+      "description": "Workspace key from https://siftbeam.dev/dashboard/agents. It starts with le_live_.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

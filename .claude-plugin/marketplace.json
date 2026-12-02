@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "siftbeam",
-      "source": "./",
+      "source": "./plugin",
       "description": "Reddit, Hacker News and open-web buying-intent signals, scored 1-100, with reply drafts a person reviews and posts.",
       "version": "0.0.4"
     }
